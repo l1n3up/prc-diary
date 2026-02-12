@@ -12,73 +12,88 @@ int main()
     ReadingJournal journal;
     int choice;
 
-    std::cout << "---READING DIARY---" << std::endl;
-
     while (true)
     {
-        std::cout << "\n1. Add printed book"
-                  << "\n2. Add an audio book"
-                  << "\n3. Display list"
-                  << "\n4. Save & exit"
+        std::cout << "\n--- Diary actions ---"
+                  << "\n1. Add a printe book"
+                  << "\n2. Add an audiobook"
+                  << "\n3. Show all"
+                  << "\n4. Search by name"
+                  << "\n5. Delete item"
+                  << "\n6. Sort by rating"
+                  << "\n7. Save and exit"
                   << "\nChoice: ";
 
         if (!(std::cin >> choice))
         {
-            std::cout << "Error: Please enter a number from 1 to 4..." << std::endl;
+            std::cout << "Enter a number:" << std::endl;
             clearBuffer();
             continue;
         }
 
-        if (choice == 4)
+        if (choice == 7)
             break;
 
-        if (choice == 1 || choice == 2)
+        switch (choice)
+        {
+        case 1:
+        case 2:
         {
             std::string t, a;
             int r;
-
             clearBuffer();
             std::cout << "Name: ";
             std::getline(std::cin, t);
             std::cout << "Author: ";
             std::getline(std::cin, a);
-
-            std::cout << "Rate (1-5): ";
-            while (!(std::cin >> r))
-            {
-                std::cout << "Invalid rate. Please enter a number: ";
-                clearBuffer();
-            }
+            std::cout << "Rating (1-5): ";
+            std::cin >> r;
 
             if (choice == 1)
             {
                 int p;
-                std::cout << "Pages count: ";
-                while (!(std::cin >> p))
-                {
-                    std::cout << "Invalid count: ";
-                    clearBuffer();
-                }
+                std::cout << "Page count: ";
+                std::cin >> p;
                 journal.addItem(new PrintedBook(t, a, r, p));
             }
             else
             {
                 double d;
-                std::cout << "Duration (hours): ";
-                while (!(std::cin >> d))
-                {
-                    std::cout << "Invalid duration: ";
-                    clearBuffer();
-                }
+                std::cout << "Duration: ";
+                std::cin >> d;
                 journal.addItem(new AudioBook(t, a, r, d));
             }
+            break;
         }
-        else if (choice == 3)
-        {
+        case 3:
             journal.showAll();
+            break;
+        case 4:
+        {
+            clearBuffer();
+            std::string q;
+            std::cout << "Search text: ";
+            std::getline(std::cin, q);
+            journal.searchByTitle(q);
+            break;
+        }
+        case 5:
+        {
+            int idx;
+            std::cout << "Number of deletable item: ";
+            std::cin >> idx;
+            journal.removeItem(idx);
+            break;
+        }
+        case 6:
+            journal.sortByRating();
+            journal.showAll();
+            break;
+        default:
+            std::cout << "Method not allowed." << std::endl;
         }
     }
 
-    std::cout << "Data saved successfully.Exiting..." << std::endl;
+    std::cout << "Exiting the app..." << std::endl;
     return 0;
 }

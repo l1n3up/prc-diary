@@ -2,7 +2,6 @@
 
 std::string getStars(int r)
 {
-
     int validRating = (r < 0) ? 0 : (r > 5) ? 5
                                             : r;
     return std::string(validRating, '*') + std::string(5 - validRating, ' ');
@@ -28,10 +27,7 @@ std::string AudioBook::serialize() const
     return "A;" + title + ";" + author + ";" + std::to_string(rating) + ";" + std::to_string(duration);
 }
 
-ReadingJournal::ReadingJournal()
-{
-    loadFromFile();
-}
+ReadingJournal::ReadingJournal() { loadFromFile(); }
 
 ReadingJournal::~ReadingJournal()
 {
@@ -43,21 +39,63 @@ ReadingJournal::~ReadingJournal()
 void ReadingJournal::addItem(Item *i)
 {
     items.push_back(i);
-    std::cout << "Added successfully!" << std::endl;
+    std::cout << "Item added to the journal" << std::endl;
 }
 
 void ReadingJournal::showAll() const
 {
-    std::cout << "\n--- Library Data ---" << std::endl;
+    std::cout << "\n--- Your readers diary ---" << std::endl;
     if (items.empty())
-        std::cout << "Library is currently empty." << std::endl;
+    {
+        std::cout << "Diary is currently empty." << std::endl;
+        return;
+    }
+    for (size_t i = 0; i < items.size(); ++i)
+    {
+        std::cout << i + 1 << ".";
+        items[i]->display();
+    }
+}
+
+void ReadingJournal::searchByTitle(const std::string &query) const
+{
+    std::cout << "\nSearch results: \"" << query << "\"" << std::endl;
+    bool found = false;
     for (const auto &i : items)
-        i->display();
+    {
+        if (i->getTitle().find(query) != std::string::npos)
+        {
+            i->display();
+            found = true;
+        }
+    }
+    if (!found)
+        std::cout << "Nothing has been found." << std::endl;
+}
+
+void ReadingJournal::removeItem(int index)
+{
+    if (index > 0 && index <= (int)items.size())
+    {
+        delete items[index - 1];
+        items.erase(items.begin() + (index - 1));
+        std::cout << "Popped." << std::endl;
+    }
+    else
+    {
+        std::cout << "Item with this number doesnt exist" << std::endl;
+    }
+}
+
+void ReadingJournal::sortByRating()
+{
+    std::sort(items.begin(), items.end(), [](Item *a, Item *b)
+              { return a->getRating() > b->getRating(); });
+    std::cout << "Seřazeno od nejlepšího hodnocení." << std::endl;
 }
 
 void ReadingJournal::saveToFile() const
 {
-
     std::ofstream ofs(filename, std::ios::trunc);
     if (!ofs.is_open())
         return;
@@ -70,19 +108,15 @@ void ReadingJournal::loadFromFile()
     std::ifstream ifs(filename);
     if (!ifs.is_open())
         return;
-
     std::string line;
     while (std::getline(ifs, line))
     {
         if (line.empty())
-            continue; // Skip empty lines
+            continue;
         std::stringstream ss(line);
         std::string type, t, a, r_str, val_str;
-
-        if (std::getline(ss, type, ';') &&
-            std::getline(ss, t, ';') &&
-            std::getline(ss, a, ';') &&
-            std::getline(ss, r_str, ';') &&
+        if (std::getline(ss, type, ';') && std::getline(ss, t, ';') &&
+            std::getline(ss, a, ';') && std::getline(ss, r_str, ';') &&
             std::getline(ss, val_str, ';'))
         {
             try
